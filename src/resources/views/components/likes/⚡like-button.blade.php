@@ -9,12 +9,14 @@ new class extends Component
     public string $likeableType;
     public int $likeableId;
     public int $likesCount = 0;
+    public bool $liked = false;
 
-    public function mount(string $likeableType, int $likeableId, int $initialLikesCount)
+    public function mount(string $likeableType, int $likeableId, int $initialLikesCount, bool $initialLiked = false)
     {
         $this->likeableType = $likeableType;
         $this->likeableId = $likeableId;
         $this->likesCount = $initialLikesCount;
+        $this->liked = $initialLiked;
     }
 
     public function toggleLike()
@@ -27,12 +29,14 @@ new class extends Component
 
         $likeModel = $this->getLikeable();
 
-        $like = $likeModel->likes()->firstOrCreate([
-            'user_id' => $userId,
-        ]);
-
-        if ($like->wasRecentlyCreated) {
+        if ($this->liked) {
+            $likeModel->likes()->where('user_id', $userId)->delete();
+            $this->likesCount = max(0, $this->likesCount - 1);
+            $this->liked = false;
+        } else {
+            $likeModel->likes()->firstOrCreate(['user_id' => $userId]);
             $this->likesCount++;
+            $this->liked = true;
         }
     }
 
