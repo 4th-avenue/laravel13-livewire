@@ -19,6 +19,12 @@
                         <p>{{$article->body}}</p>
                     </div>
 
+                    <livewire:likes.like-button
+                        likeable-type="article"
+                        likeable-id="{{ $article->id }}"
+                        initial-likes-count="{{ $article->likes()->count() }}"
+                    />
+
                     @canany(['update', 'delete'], $article)
                     <div class="flex items-center justify-end mt-3 space-x-2">
                         @can('update', $article)
