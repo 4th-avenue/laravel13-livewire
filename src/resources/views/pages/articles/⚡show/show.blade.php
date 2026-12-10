@@ -21,8 +21,8 @@
 
                     <livewire:likes.like-button
                         likeable-type="article"
-                        likeable-id="{{ $article->id }}"
-                        initial-likes-count="{{ $article->likes()->count() }}"
+                        :likeable-id="$article->id"
+                        :initial-likes-count="$article->likes()->count()"
                         :initial-liked="auth()->check() && $article->likes()->where('user_id', auth()->id())->exists()"
                     />
 
