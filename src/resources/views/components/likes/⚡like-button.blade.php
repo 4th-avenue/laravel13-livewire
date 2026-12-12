@@ -72,7 +72,15 @@ new class extends Component
             this.timer = null;
         }, 5000);
     }
-}" class="mt-4 flex justify-end">
+}"
+x-init="
+    window.addEventListener('beforeunload', () => {
+        if (liked !== originalLiked) {
+            $wire.toggleLike(liked);
+        }
+    });
+"
+class="mt-4 flex justify-end">
     <button @click="toggleLike" class="flex items-center space-x-2 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-700 focus:outline-none hover:bg-gray-100 font-medium rounded-full text-sm px-5 py-2.5">
         <div x-show="liked" x-cloak>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5 text-red-600">
