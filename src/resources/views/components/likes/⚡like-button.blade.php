@@ -53,10 +53,24 @@ new class extends Component
 <div wire:ignore x-data="{
     liked: @js($liked),
     likesCount: @js($likesCount),
+    originalLiked: @js($liked),
+    timer: null,
+
     toggleLike: function () {
         this.liked = !this.liked;
         this.likesCount += this.liked ? 1 : -1;
-        $wire.toggleLike(this.liked);
+
+        if (this.timer) {
+            clearTimeout(this.timer);
+        }
+
+        this.timer = setTimeout(() => {
+            if (this.liked !== this.originalLiked) {
+                $wire.toggleLike(this.liked);
+                this.originalLiked = this.liked;
+            }
+            this.timer = null;
+        }, 5000);
     }
 }" class="mt-4 flex justify-end">
     <button @click="toggleLike" class="flex items-center space-x-2 text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-700 focus:outline-none hover:bg-gray-100 font-medium rounded-full text-sm px-5 py-2.5">
