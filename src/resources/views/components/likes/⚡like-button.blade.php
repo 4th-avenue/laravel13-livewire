@@ -50,6 +50,33 @@ new class extends Component
 };
 ?>
 
+<script>
+    if (!window.__likeFlushListenersBound) {
+        window.__likeFlushListenersBound = true;
+
+        const dispatchLikeFlush = () => {
+            window.dispatchEvent(new CustomEvent('like:flush'));
+        };
+
+        window.addEventListener('beforeunload', dispatchLikeFlush);
+        window.addEventListener('pagehide', dispatchLikeFlush);
+        document.addEventListener('livewire:navigating', dispatchLikeFlush);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                dispatchLikeFlush();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            const a = e.target.closest('a');
+            if (a && a.href && a.origin === window.location.origin) {
+                dispatchLikeFlush();
+            }
+        });
+    }
+</script>
+
 <div wire:ignore x-data="{
     liked: @js($liked),
     likesCount: @js($likesCount),
@@ -58,6 +85,19 @@ new class extends Component
     clickCount: 0,
     isLocked: false,
     unlockTimer: null,
+
+    flush() {
+        if (this.timer) {
+            clearTimeout(this.timer);
+            this.timer = null;
+        }
+
+        if (this.liked !== this.originalLiked) {
+            const nextLiked = this.liked;
+            this.originalLiked = nextLiked;
+            $wire.toggleLike(nextLiked);
+        }
+    },
 
     lockTemporarily: function () {
         this.isLocked = true;
@@ -71,7 +111,7 @@ new class extends Component
         }, 30000);
     },
 
-    toggleLike: function () {
+    toggleLike() {
         if (this.isLocked) {
             return;
         }
@@ -92,21 +132,11 @@ new class extends Component
         }
 
         this.timer = setTimeout(() => {
-            if (this.liked !== this.originalLiked) {
-                $wire.toggleLike(this.liked);
-                this.originalLiked = this.liked;
-            }
-            this.timer = null;
+            this.flush();
         }, 2000);
     }
 }"
-x-init="
-    window.addEventListener('beforeunload', () => {
-        if (liked !== originalLiked) {
-            $wire.toggleLike(liked);
-        }
-    });
-"
+@like:flush.window="flush()"
 class="mt-4 flex justify-end">
     <button
         @click="toggleLike"
