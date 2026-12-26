@@ -54,8 +54,16 @@ new class extends Component
     if (!window.__likeFlushListenersBound) {
         window.__likeFlushListenersBound = true;
 
-        const dispatchLikeFlush = () => {
-            window.dispatchEvent(new CustomEvent('like:flush'));
+        const dispatchLikeFlush = (event = null) => {
+            const flushEvent = new CustomEvent('like:flush', {
+                cancelable: event?.type === 'beforeunload',
+            });
+            window.dispatchEvent(flushEvent);
+
+            if (event?.type === 'beforeunload' && flushEvent.defaultPrevented) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
         };
 
         window.addEventListener('beforeunload', dispatchLikeFlush);
@@ -86,7 +94,11 @@ new class extends Component
     isLocked: false,
     unlockTimer: null,
 
-    flush() {
+    flush(e = null) {
+        if (this.timer && this.liked !== this.originalLiked && e?.cancelable) {
+            e.preventDefault();
+        }
+
         if (this.timer) {
             clearTimeout(this.timer);
             this.timer = null;
@@ -133,10 +145,10 @@ new class extends Component
 
         this.timer = setTimeout(() => {
             this.flush();
-        }, 2000);
+        }, 5000);
     }
 }"
-@like:flush.window="flush()"
+@like:flush.window="flush($event)"
 class="mt-4 flex justify-end">
     <button
         @click="toggleLike"
